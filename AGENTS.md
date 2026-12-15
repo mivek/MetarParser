@@ -42,7 +42,7 @@ manually.
 | CSV parsing | Apache Commons CSV 1.14.1 |
 | String utilities | Apache Commons Lang3 3.20.0 |
 | Logging (tests) | SLF4J-NOP 2.0.17 |
-| Release automation | `semantic-release` 25 (Angular preset) |
+| Release automation | `semantic-release` 26 (Angular preset) |
 | Commit linting | `commitlint` + `@commitlint/config-conventional` |
 | CI | GitHub Actions |
 | Quality gate | SonarCloud (`sonar.organization=mivek-github`) |
