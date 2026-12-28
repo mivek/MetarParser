@@ -24,11 +24,14 @@ public final class Converter {
      **/
     private static final Double SM_TO_KM = 1.609344;
 
+    /** Regex of a visibility value: a whole number, a fraction (3/4) or both (1 1/2). */
+    private static final String VISIBILITY_VALUE = "(?:(\\d+)\\s+)?(\\d+)(?:/([1-9]\\d*))?";
+
     /** Pattern to parse a visibility string composed of a numeric value and a unit. */
-    private static final Pattern VISIBILITY_PATTERN = Pattern.compile("(\\d+)([a-z,A-Z]+)");
+    private static final Pattern VISIBILITY_PATTERN = Pattern.compile(VISIBILITY_VALUE + "([a-z,A-Z]+)");
 
     /** Pattern to extract a numeric value from a raw visibility string. */
-    private static final Pattern NUMERIC_PATTERN = Pattern.compile("(\\d+)");
+    private static final Pattern NUMERIC_PATTERN = Pattern.compile(VISIBILITY_VALUE);
 
     /**
      * Private constructor.
@@ -136,13 +139,13 @@ public final class Converter {
             return null;
         }
 
-        final int value = Integer.parseInt(matcher.group(1));
-        final String unit = matcher.group(2).toUpperCase();
+        final double value = parseVisibilityValue(matcher);
+        final String unit = matcher.group(4).toUpperCase();
 
         final Double result;
         switch (unit) {
             case "SM" ->  result = value * SM_TO_KM;
-            case "KM" -> result = (double) value;
+            case "KM" -> result = value;
             case "M" -> result = value / 1000.0;
             default -> result = null;
         }
@@ -162,13 +165,25 @@ public final class Converter {
         if (!matcher.find()) {
             return null;
         }
-        final int value = Integer.parseInt(matcher.group(1));
+        final double value = parseVisibilityValue(matcher);
         return switch (unitShortcut.toUpperCase()) {
             case "SM" -> value * SM_TO_KM;
-            case "KM" -> (double) value;
+            case "KM" -> value;
             case "M" -> value / 1000.0;
             default -> null;
         };
+    }
+
+    /**
+     * Computes the visibility value from the groups of {@link #VISIBILITY_VALUE}.
+     *
+     * @param matcher The matcher of the visibility
+     * @return The sum of the whole number and the fraction
+     */
+    private static double parseVisibilityValue(final Matcher matcher) {
+        final int whole = matcher.group(1) == null ? 0 : Integer.parseInt(matcher.group(1));
+        final int denominator = matcher.group(3) == null ? 1 : Integer.parseInt(matcher.group(3));
+        return whole + (double) Integer.parseInt(matcher.group(2)) / denominator;
     }
 
     /**
