@@ -249,6 +249,32 @@ class WeatherCategoryServiceTest {
         assertEquals(FAAWeatherCategory.MVFR, result);
     }
 
+    @DisplayName("should compute FAA weather category with fractions of statute miles")
+    @ParameterizedTest
+    @MethodSource
+    void computeFAAWeatherCategoryWithFractions(final String mainVisibility, final FAAWeatherCategory expected) {
+        final Visibility visibility = new Visibility();
+        visibility.setMainVisibility(mainVisibility);
+        visibility.setUnit(LengthUnit.STATUTE_MILES);
+
+        final Metar metar = new Metar();
+        metar.setVisibility(visibility);
+
+        final FAAWeatherCategory result = WeatherCategoryService.getInstance().computeWeatherCategory(metar, FAAWeatherCategory.class);
+
+        assertEquals(expected, result);
+    }
+
+    public static Stream<Arguments> computeFAAWeatherCategoryWithFractions() {
+        return Stream.of(
+                Arguments.of("M1/4", FAAWeatherCategory.LIFR),
+                Arguments.of("1/2", FAAWeatherCategory.LIFR),
+                Arguments.of("3/4", FAAWeatherCategory.LIFR),
+                Arguments.of("7/8", FAAWeatherCategory.LIFR),
+                Arguments.of("1 1/2", FAAWeatherCategory.IFR),
+                Arguments.of("2 1/2", FAAWeatherCategory.IFR));
+    }
+
     @Test
     void computeWithNullHeight() {
         final Visibility visibility = new Visibility();
